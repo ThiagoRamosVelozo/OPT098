@@ -38,13 +38,15 @@ from a import (  # noqa: F401
     evaluate_selectors_and_svm,
     extract_features,
     extract_ml_feature_vectors,
-    fbcca_rho,
+    fbcca_rho_batch as fbcca_rho,
     itr_bpm,
     load_data,
     load_subject,
     mec_inband_noise_variance,
     preprocess,
 )
+from src.data.denoising import apply_frontal_eog_ssp_mne, extract_explicit_noise_features  # noqa: F401
+from src.models.db_afdnet import FBDBAFDNet, precompute_complex_spectrum, run_loso_cross_subject  # noqa: F401
 
 TIME_WINDOWS_SEC: Dict[str, Tuple[float, float]] = {
     "full": (0.0, 3.0),

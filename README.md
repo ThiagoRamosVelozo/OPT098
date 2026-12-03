@@ -13,22 +13,24 @@ Este repositório contém o código, experimentos e pipelines do projeto para a 
 
 ```text
 OPT098/
-├── a.py                     # Motor centralizado: MNE, Denoising Chebyshev, Features de Ruído, ML, 5 Relatórios (.md) e 5 Notebooks (.ipynb)
-├── relatorios/              # 5 relatórios detalhados numerados (01 a 05) + figuras por canal em relatorios/figs/
+├── a.py                     # Motor centralizado: MNE, car_clean, Chebyshev, 18 Features, ML/DL, 6 Relatórios (.md) e 6 Notebooks (.ipynb)
+├── relatorios/              # 6 relatórios detalhados numerados (01 a 06) + 15 figuras em relatorios/figs/
 ├── data/
 │   ├── raw/                 # Dados brutos do dataset BETA (S*.mat, Description.pdf, etc.)
 │   └── processed/           # Tensores pré-processados e objetos MNE (.npy, .fif)
 ├── src/
 │   ├── bneurd_beta.py       # Fachada de compatibilidade delegando ao motor centralizado a.py
-│   ├── data/                # Ingestão, fatiamento, filtros e seleção espacial
-│   ├── models/              # Arquiteturas (FBCCA baseline, DB-AFDNet, etc.)
+│   ├── data/
+│   │   └── denoising.py     # Módulo compartilhado: MNE Frontal EOG SSP, CAR seguro, Chebyshev 3 sub-bandas e features de ruído
+│   ├── models/
+│   │   └── db_afdnet.py     # Rede Dual-Branch DB-AFDNet / FB-DB-AFDNet (FFT Real+Imag, atenção DIAN e treino LOSO)
 │   └── utils/               # Métricas (ITR, acurácia), gráficos e configurações
 ├── models/                  # Checkpoints e pesos treinados (.pt, .pth)
 ├── experiments/
 │   ├── logs/                # Logs de treinamento e validação LOSO
 │   └── results/             # Tabelas consolidadas (beta_out/summary_subjects.csv, trials_all.csv, etc.)
 ├── notebooks/
-│   └── tutoriais_beta/      # 5 notebooks executados (01 a 05) conectados diretamente ao a.py
+│   └── tutoriais_beta/      # 6 notebooks executados (01 a 06) conectados diretamente ao a.py
 ├── scripts/
 │   ├── verify_env.py                   # Validação do ambiente Python e dependências
 │   ├── download_beta.py                # Script de download automatizado do dataset BETA
@@ -85,11 +87,11 @@ O script checa:
 
 ---
 
-## 4. Pipeline Centralizado, Denoising e Geração dos 5 Relatórios e 5 Notebooks (`a.py`)
+## 4. Pipeline Centralizado, Denoising e Geração dos 6 Relatórios e 6 Notebooks (`a.py`)
 
-Todo o pipeline de pré-processamento MNE, remoção de ruído (**CAR + Banco de Filtros Chebyshev Tipo I em 3 sub-bandas `8–64`, `16–64`, `24–64 Hz` + compensação de latência visual de `128 ms`**), extração explícita dos ruídos em características (`EOG <8 Hz`, `EMG >64 Hz`, `Basal` e `MEC In-Band`), validação matemática da SNR contra o `.mat`, `CCA`/`FBCCA`/`ITR` e seleção de características + `SVM` está centralizado em [`a.py`](./a.py).
+Todo o pipeline de pré-processamento MNE (`car_clean` anatômico + `MAD` em `log-SD` + Projeção Ocular Frontal `SSP` + **Banco de Filtros Chebyshev Tipo I em 3 sub-bandas `8–64`, `16–64`, `24–64 Hz` + latência visual de `128 ms`**), extração das **18 características** (5 de tempo + 4 de frequência de Phinyomark + 6 de ruído explícito/MEC + 3 SNRs por sub-banda), `ECDF` + ranking `ROC AUC`, `CCA`/`FBCCA`/`ITR`, seletores univariados/`RFE` + `SVM` (sem e com `StandardScaler`) e rede neural `FB-DB-AFDNet + DIAN` (`LOSO`) está centralizado em [`a.py`](./a.py).
 
-Para executar o pipeline completo e regenerar tanto os **5 relatórios detalhados em Markdown** ([`relatorios/`](./relatorios/README.md)) quanto os **5 notebooks Jupyter executados** ([`notebooks/tutoriais_beta/`](./notebooks/tutoriais_beta/README.md)):
+Para executar o pipeline completo 100% offline e regenerar os **6 relatórios detalhados em Markdown** ([`relatorios/`](./relatorios/README.md)) e os **6 notebooks Jupyter executados** ([`notebooks/tutoriais_beta/`](./notebooks/tutoriais_beta/README.md)):
 
 ```powershell
 .\.venv\Scripts\python.exe -u a.py
