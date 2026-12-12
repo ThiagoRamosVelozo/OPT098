@@ -7,7 +7,7 @@ Este script:
    contando parâmetros e mapeando as transformações de dados (Filter Bank, FFT complexa e perdas);
 4. Mapeia os 12 modelos comparativos e benchmarks presentes no repositório;
 5. Cruza com os benchmarks documentados no projeto (BETA, Benchmark Dataset, MAMEM);
-6. Gera um relatório em Markdown ('relatorio_bases_dados.md') ricamente ilustrado, detalhado
+6. Gera um relatório em Markdown ('docs/relatorio_bases_dados.md') ricamente ilustrado, detalhado
    e com explicações conceituais didáticas acessíveis a qualquer pessoa leiga.
 """
 
@@ -24,7 +24,7 @@ RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 DBAFDNET_DIR = PROJECT_ROOT / "references" / "DBAFDNet"
 COMPACT_ANN_DIR = PROJECT_ROOT / "references" / "Compact-ANN"
 MATT_DIR = PROJECT_ROOT / "references" / "MAtt"
-OUTPUT_REPORT_PATH = PROJECT_ROOT / "relatorio_bases_dados.md"
+OUTPUT_REPORT_PATH = PROJECT_ROOT / "docs" / "relatorio_bases_dados.md"
 
 # Nomes padronizados dos 64 eletrodos do sistema internacional 10-20 usados no BETA
 ELECTRODE_NAMES_64 = [

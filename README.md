@@ -13,15 +13,20 @@ Este repositório contém o código, experimentos e pipelines do projeto para a 
 
 ```text
 OPT098/
-├── a.py                     # Motor centralizado: MNE, car_clean, Chebyshev, 18 Features, ML/DL, 6 Relatórios (.md) e 6 Notebooks (.ipynb)
-├── relatorios/              # 6 relatórios detalhados numerados (01 a 06) + 15 figuras em relatorios/figs/
+├── pipeline_beta.py                     # Pipeline executável: limpeza, FBCCA e DB-AFDNet cross-subject
+├── articles/                # Artigos científicos e revisão bibliográfica em PDF
+├── docs/                    # Documentação geral do projeto
+│   ├── expecificações.md
+│   ├── guia_dimensoes_dados.md
+│   └── relatorio_bases_dados.md
+├── relatorios/              # 6 relatórios detalhados numerados (01 a 06) + figuras em relatorios/figs/
 ├── data/
 │   ├── raw/                 # Dados brutos do dataset BETA (S*.mat, Description.pdf, etc.)
 │   └── processed/           # Tensores pré-processados e objetos MNE (.npy, .fif)
 ├── src/
-│   ├── bneurd_beta.py       # Fachada de compatibilidade delegando ao motor centralizado a.py
+│   ├── bneurd_beta.py       # Fachada de compatibilidade delegando ao motor centralizado pipeline_beta.py
 │   ├── data/
-│   │   └── denoising.py     # Módulo compartilhado: MNE Frontal EOG SSP, CAR seguro, Chebyshev 3 sub-bandas e features de ruído
+│   │   └── denoising.py     # Regressão ocular de Gratton & Coles, CAR seguro, Chebyshev e features de ruído
 │   ├── models/
 │   │   └── db_afdnet.py     # Rede Dual-Branch DB-AFDNet / FB-DB-AFDNet (FFT Real+Imag, atenção DIAN e treino LOSO)
 │   └── utils/               # Métricas (ITR, acurácia), gráficos e configurações
@@ -29,20 +34,18 @@ OPT098/
 ├── experiments/
 │   ├── logs/                # Logs de treinamento e validação LOSO
 │   └── results/             # Tabelas consolidadas (beta_out/summary_subjects.csv, trials_all.csv, etc.)
-├── notebooks/
-│   └── tutoriais_beta/      # 6 notebooks executados (01 a 06) conectados diretamente ao a.py
 ├── scripts/
 │   ├── verify_env.py                   # Validação do ambiente Python e dependências
-│   ├── download_beta.py                # Script de download automatizado do dataset BETA
-│   ├── verify_beta_data.py             # Script de validação e integridade dos arquivos .mat
-│   └── build_and_run_tutoriais_beta.py # CLI auxiliar que invoca run_complete_pipeline_and_reports() do a.py
+│   ├── download_beta.py     # Script de download automatizado do dataset BETA
+│   ├── verify_beta_data.py  # Script de validação e integridade dos arquivos .mat
+│   └── build_and_run_tutoriais_beta.py # Compatibilidade com o antigo comando de tutoriais
 ├── requirements.txt         # Dependências do projeto (PyTorch, MNE, SciPy, etc.)
 └── .gitignore               # Arquivos ignorados (dados pesados, .venv, modelos)
 ```
 
 ---
 
-## 2. Configuração do Ambiente Virtual (Issue 01)
+## 2. Configuração do Ambiente Virtual
 
 ### Criar e Ativar o Ambiente Virtual
 No Windows (PowerShell):
@@ -67,7 +70,7 @@ python scripts/verify_env.py
 
 ---
 
-## 3. Download e Validação do Dataset BETA (Issue 02)
+## 3. Download e Validação do Dataset BETA
 
 O dataset **BETA** (*Benchmark database toward SSVEP-BCI Application*) é composto por gravações de EEG de 64 canais, 40 alvos e 4 blocos amostrados a 250 Hz (Liu et al., 2020).
 
@@ -87,12 +90,29 @@ O script checa:
 
 ---
 
-## 4. Pipeline Centralizado, Denoising e Geração dos 6 Relatórios e 6 Notebooks (`a.py`)
+## 4. Pipeline de Análise
 
-Todo o pipeline de pré-processamento MNE (`car_clean` anatômico + `MAD` em `log-SD` + Projeção Ocular Frontal `SSP` + **Banco de Filtros Chebyshev Tipo I em 3 sub-bandas `8–64`, `16–64`, `24–64 Hz` + latência visual de `128 ms`**), extração das **18 características** (5 de tempo + 4 de frequência de Phinyomark + 6 de ruído explícito/MEC + 3 SNRs por sub-banda), `ECDF` + ranking `ROC AUC`, `CCA`/`FBCCA`/`ITR`, seletores univariados/`RFE` + `SVM` (sem e com `StandardScaler`) e rede neural `FB-DB-AFDNet + DIAN` (`LOSO`) está centralizado em [`a.py`](./a.py).
+O [`pipeline_beta.py`](./pipeline_beta.py) é o ponto de entrada único; notebooks não são necessários. O fluxo principal é:
 
-Para executar o pipeline completo 100% offline e regenerar os **6 relatórios detalhados em Markdown** ([`relatorios/`](./relatorios/README.md)) e os **6 notebooks Jupyter executados** ([`notebooks/tutoriais_beta/`](./notebooks/tutoriais_beta/README.md)):
+1. **Carga e limpeza:** lê cada `.mat`, aplica regressão ocular nos 64 canais, atenua surtos e usa CAR apenas na montagem completa. Só então seleciona os 9 canais occipitais. A auditoria fica em `data/processed/s<n>_denoising.json`.
+2. **Pré-processamento opcional:** salva epochs filtrados em 8–64 Hz para visualização e análises exploratórias.
+3. **FBCCA:** filtra epochs limpos com o banco Chebyshev compartilhado e avalia 9, 5 e 3 canais em janelas de 0,3, 0,5, 0,8 e 1,0 s. Salva `data/processed/s<n>_fbcca.csv`.
+4. **DB-AFDNet:** usa os mesmos epochs limpos, sub-bandas e combinações de canais/janelas, com validação cross-subject LOSO. Salva `data/processed/neural_loso.csv`.
+
+As etapas 3–6 da CLI continuam disponíveis para visualização, extração exploratória de características e SVM intra-sujeito. Os artigos e a revisão bibliográfica estão em [`articles/`](./articles/).
+
+Os documentos de referência do projeto estão em [`docs/`](./docs/): [especificações](./docs/expecificações.md), [dimensões dos dados](./docs/guia_dimensoes_dados.md) e [relatório das bases](./docs/relatorio_bases_dados.md). Os relatórios existentes ficam em [`relatorios/`](./relatorios/), mas não são regenerados por este pipeline.
+
+Os nomes `<n>` nos arquivos por sujeito correspondem ao número do participante. O LOSO requer pelo menos três sujeitos e usa sujeitos separados para ajuste, validação e teste.
+
+Para preparar os dados e executar o baseline FBCCA em um sujeito:
 
 ```powershell
-.\.venv\Scripts\python.exe -u a.py
+python pipeline_beta.py --subjects 1 --stages 1 2 7
+```
+
+Para rodar o FBCCA e a rede DB-AFDNet com validação LOSO, informe pelo menos três sujeitos:
+
+```powershell
+python pipeline_beta.py --subjects 1 2 3 --stages 1 7 8
 ```

@@ -16,7 +16,7 @@ RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 DBAFDNET_DIR = PROJECT_ROOT / "references" / "DBAFDNet"
 COMPACT_ANN_DIR = PROJECT_ROOT / "references" / "Compact-ANN"
 MATT_DIR = PROJECT_ROOT / "references" / "MAtt"
-OUTPUT_MD_PATH = PROJECT_ROOT / "guia_dimensoes_dados.md"
+OUTPUT_MD_PATH = PROJECT_ROOT / "docs" / "guia_dimensoes_dados.md"
 
 
 def get_beta_actual_specs():
